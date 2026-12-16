@@ -755,6 +755,8 @@ async fn background_refresh_updates_and_retains_last_good_snapshot_after_failure
         Outcome::Feeds(onecrl, crlset),
         Outcome::GatedFailure(Arc::clone(&failure_gate)),
         Outcome::GatedFeeds(Arc::clone(&recovery_gate), clear_onecrl, clear_crlset),
+        // Hold the next request so the mock's default failure cannot mask recovery.
+        Outcome::Pending,
     ]);
     let live = config(directory.path())
         .with_refresh_interval(Duration::from_millis(40))
@@ -777,8 +779,10 @@ async fn background_refresh_updates_and_retains_last_good_snapshot_after_failure
         Ok(RevocationStatus::Revoked(_))
     ));
     recovery_gate.notify_one();
-    wait_until(|| source.calls.load(Ordering::SeqCst) >= 3 && live.last_refresh_error().is_none())
-        .await;
+    tokio::time::timeout(Duration::from_secs(3), source.pending_started.notified())
+        .await
+        .expect("refresh resumes after recovery");
+    assert!(live.last_refresh_error().is_none());
     assert_eq!(
         live.check_chain(&chain, now()).expect("new clear snapshot"),
         RevocationStatus::NotListed
