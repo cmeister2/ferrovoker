@@ -1,4 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>cmeister2/renovate:yayornay"]
+  "extends": ["github>cmeister2/renovate:yayornay"],
+  "packageRules": [
+    {
+      "description": "Match Cargo.toml rust-version when selecting crate updates",
+      "matchManagers": ["cargo"],
+      "constraints": { "rust": "1.88.0" },
+      "constraintsFiltering": "strict"
+    }
+  ]
 }
