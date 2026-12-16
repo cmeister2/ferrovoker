@@ -5,7 +5,7 @@
     {
       "description": "Match Cargo.toml rust-version when selecting crate updates",
       "matchManagers": ["cargo"],
-      "constraints": { "rust": "1.88.0" },
+      "constraints": { "rust": "1.100.1" },
       "constraintsFiltering": "strict"
     }
   ]
