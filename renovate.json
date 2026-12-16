@@ -7,6 +7,13 @@
       "matchManagers": ["cargo"],
       "constraints": { "rust": "1.88.0" },
       "constraintsFiltering": "strict"
+    },
+    {
+      "description": "Change the Rust compatibility filter only when Cargo.toml rust-version changes",
+      "matchManagers": ["renovate-config"],
+      "matchDepTypes": ["tool-constraint"],
+      "matchPackageNames": ["rust"],
+      "enabled": false
     }
   ]
 }
